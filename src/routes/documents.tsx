@@ -1,0 +1,10 @@
+import { createFileRoute, Link, Outlet } from '@tanstack/react-router';
+import { useState, useRef } from 'react';
+import { useQueryClient } from '@tanstack/react-query';
+import { Upload, Search, FileText, Trash2 } from 'lucide-react';
+import { AppShell, ErrorState, EmptyState, LoadingCards } from '../components/study/app-shell';
+import { useLiveData } from '../components/study/live-data';
+import { useStudy } from '../components/study/context';
+import { sampleDocuments, pageHead } from '../lib/study-config';
+import { validateStudyFile, API_BASE_URL, type StudyDocument } from '../lib/study-api';
+export const Route = createFileRoute('/documents')({ head:()=>pageHead('My documents','Your study materials, organized and ready to explore.'), component:()=> <Outlet/> });

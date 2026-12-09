@@ -1,0 +1,37 @@
+from app.database import Base
+from app.models.study import (
+    Conversation,
+    Document,
+    DocumentChunk,
+    Embedding,
+    Flashcard,
+    Message,
+    Question,
+    Quiz,
+    QuizAttempt,
+    RevokedAccessToken,
+    StudyTask,
+    Subscription,
+    Summary,
+    UsageRecord,
+    User,
+)
+
+__all__ = [
+    "Base",
+    "Conversation",
+    "Document",
+    "DocumentChunk",
+    "Embedding",
+    "Flashcard",
+    "Message",
+    "Question",
+    "Quiz",
+    "QuizAttempt",
+    "RevokedAccessToken",
+    "StudyTask",
+    "Subscription",
+    "Summary",
+    "UsageRecord",
+    "User",
+]
