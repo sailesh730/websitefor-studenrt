@@ -31,11 +31,25 @@ class Settings(BaseSettings):
     refresh_token_days: int = 30
     cors_origins: str = "http://localhost:5173,http://localhost:3000"
     max_upload_bytes: int = 20 * 1024 * 1024
+    ai_provider: str = "auto"
     lovable_api_key: str = ""
     ai_base_url: str = "https://ai.gateway.lovable.dev/v1"
     ai_model: str = "google/gemini-2.5-flash"
+    gemini_api_key: str = ""
+    gemini_base_url: str = "https://generativelanguage.googleapis.com/v1beta/openai/"
+    gemini_model: str = "gemini-2.5-flash"
+    ollama_base_url: str = "http://localhost:11434/v1"
+    ollama_model: str = "qwen3.5:4b"
     embedding_model: str = "sentence-transformers/all-MiniLM-L6-v2"
     embedding_dimensions: int = 384
+
+    @field_validator("ai_provider")
+    @classmethod
+    def validate_ai_provider(cls, value: str) -> str:
+        value = value.strip().lower()
+        if value not in {"auto", "gemini", "lovable", "ollama"}:
+            raise ValueError("AI_PROVIDER must be auto, gemini, lovable, or ollama.")
+        return value
 
     @field_validator("embedding_dimensions")
     @classmethod

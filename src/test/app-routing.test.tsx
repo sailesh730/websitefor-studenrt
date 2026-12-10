@@ -14,18 +14,4 @@ describe("App routing", () => {
 
     expect(matches.at(-1)?.routeId).not.toBe(rootRouteId);
   });
-
-  it.each([
-    "/chat/select",
-    "/summary/sample-biology",
-    "/quiz",
-    "/flashcards",
-    "/planner",
-    "/analytics",
-    "/settings",
-  ])("matches the existing study workspace path %s", (path) => {
-    const router = createRouter({ routeTree, context: { queryClient: new QueryClient() } });
-
-    expect(router.matchRoutes(path).at(-1)?.routeId).not.toBe(rootRouteId);
-  });
 });

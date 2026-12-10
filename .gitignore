@@ -7,19 +7,12 @@ yarn-error.log*
 pnpm-debug.log*
 lerna-debug.log*
 
-.env
-.env.*
-!.env.example
 node_modules
 .venv/
 venv/
 __pycache__/
 *.py[cod]
-*.pytest_cache/
-
-# Private uploaded study materials
-backend/private_uploads/
-backend/uploads/
+.pytest_cache/
 dist
 dist-ssr
 .output
@@ -27,6 +20,13 @@ dist-ssr
 .tanstack/**
 .nitro
 *.local
+.env
+.env.*
+!.env.example
+
+# Private uploaded study materials
+backend/private_uploads/
+backend/uploads/
 
 # Wrangler / Cloudflare
 .wrangler/

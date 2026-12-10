@@ -56,6 +56,11 @@ From the project root:
 2. Edit `.env`:
    - In Supabase, open **Project Settings → Database → Connect** and copy a PostgreSQL connection string into `DATABASE_URL`. Use the project database account (the `postgres.<project-ref>` username in the example), not a browser/anon key. Use the transaction pooler on port `6543` for the running API; `sslmode=require` is included in the example. If migrations need a direct or session-pooler connection, set `MIGRATION_DATABASE_URL` to that URL; Alembic uses it only for migrations and falls back to `DATABASE_URL` when it is blank.
    - Set `SUPABASE_URL` to the project URL and `SUPABASE_SECRET_KEY` to the server-side secret key from Supabase API settings. Keep this key in `.env`/deployment secrets only. Never prefix it with `VITE_` or put it in frontend files. The Python `supabase` dependency is installed with `backend\requirements.txt`.
+   - Configure one AI provider:
+     - Gemini free tier: set `AI_PROVIDER=gemini`, `GEMINI_API_KEY`, and optionally `GEMINI_MODEL=gemini-2.5-flash`.
+     - Local Ollama: set `AI_PROVIDER=ollama`, `OLLAMA_BASE_URL=http://localhost:11434/v1`, and `OLLAMA_MODEL=qwen3.5:4b` or the exact installed Gemma model name.
+     - Existing Lovable gateway: set `AI_PROVIDER=lovable` and `LOVABLE_API_KEY`.
+     - `AI_PROVIDER=auto` selects Gemini when its key exists, then Lovable, and otherwise uses Ollama.
    - Keep `SUPABASE_STORAGE_BUCKET=studymind-documents`, unless you also configure the same bucket name before applying migrations.
    - Replace `SECRET_KEY` with a random value of at least 32 characters.
    - Set `LOVABLE_API_KEY` using your server-side Lovable secret.
@@ -116,6 +121,17 @@ Backend:
 ```
 
 The automated backend tests cover API schema startup, document text extraction and chunking, password hashing, and quiz scoring. PostgreSQL-backed endpoint flows, model downloads, and Lovable AI calls require the corresponding local services and credentials; the automated unit suite does not claim those external integrations have run.
+
+## Free deployment on Render
+
+The repository includes [`render.yaml`](./render.yaml) for a free Render backend and frontend deployment:
+
+1. Push this repository to GitHub.
+2. In Render, choose **New → Blueprint** and select the repository.
+3. Set the required secret environment variables: `DATABASE_URL`, `MIGRATION_DATABASE_URL`, `SUPABASE_URL`, `SUPABASE_SECRET_KEY`, and `GEMINI_API_KEY`.
+4. Apply the blueprint. Render runs Alembic before starting the API.
+
+The free backend sleeps when inactive, and local embedding-model downloads are not persisted across rebuilds. Supabase supplies the database and private storage. Never commit any of the secret values.
 
 ## API overview
 
