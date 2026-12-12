@@ -88,7 +88,11 @@ def test_settings_prefers_secret_key_and_keeps_legacy_fallback():
         supabase_service_role_key="legacy-key",
         _env_file=None,
     )
-    legacy_settings = Settings(supabase_service_role_key="legacy-key", _env_file=None)
+    legacy_settings = Settings(
+        supabase_secret_key="",
+        supabase_service_role_key="legacy-key",
+        _env_file=None,
+    )
 
     assert settings.supabase_storage_key == "sb_secret_new"
     assert legacy_settings.supabase_storage_key == "legacy-key"
