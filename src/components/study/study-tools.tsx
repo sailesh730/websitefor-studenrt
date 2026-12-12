@@ -433,7 +433,7 @@ export function AnalyticsPage() {
 }
 
 export function SettingsPage() {
-  const { token, setToken, setRefreshToken } = useStudy();
+  const { token, refreshToken, setToken, setRefreshToken } = useStudy();
   const client = useQueryClient();
   const profile = useQuery({
     queryKey: ['settings', token],
@@ -460,7 +460,6 @@ export function SettingsPage() {
   async function logout() {
     if (!token) return;
     try {
-      const refreshToken = localStorage.getItem('studymind-refresh-token');
       await apiRequest('/auth/logout', {
         method: 'POST',
         ...(refreshToken ? { body: JSON.stringify({ refresh_token: refreshToken }) } : {}),

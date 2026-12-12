@@ -122,16 +122,9 @@ Backend:
 
 The automated backend tests cover API schema startup, document text extraction and chunking, password hashing, and quiz scoring. PostgreSQL-backed endpoint flows, model downloads, and Lovable AI calls require the corresponding local services and credentials; the automated unit suite does not claim those external integrations have run.
 
-## Free deployment on Render
+## Production deployment
 
-The repository includes [`render.yaml`](./render.yaml) for a free Render backend and frontend deployment:
-
-1. Push this repository to GitHub.
-2. In Render, choose **New → Blueprint** and select the repository.
-3. Set the required secret environment variables: `DATABASE_URL`, `MIGRATION_DATABASE_URL`, `SUPABASE_URL`, `SUPABASE_SECRET_KEY`, and `GEMINI_API_KEY`.
-4. Apply the blueprint. Render runs Alembic before starting the API.
-
-The free backend sleeps when inactive, and local embedding-model downloads are not persisted across rebuilds. Supabase supplies the database and private storage. Never commit any of the secret values.
+The repository includes [`render.yaml`](./render.yaml) for Render, a Vercel SSR adapter for the frontend, GitHub Actions CI, and an optional manually triggered AWS deployment workflow. See [`DEPLOYMENT.md`](./DEPLOYMENT.md) for service configuration, environment variables, CI checks, AWS OIDC setup, and troubleshooting.
 
 ## API overview
 

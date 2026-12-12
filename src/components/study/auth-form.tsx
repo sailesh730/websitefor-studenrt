@@ -8,7 +8,7 @@ import { apiRequest, API_BASE_URL } from '../../lib/study-api';
 export function AuthForm({ kind }: { kind: 'login' | 'signup' | 'forgot' | 'reset' }) {
   const [email, setEmail] = useState(''); const [password, setPassword] = useState(''); const [name, setName] = useState('');
   const [error, setError] = useState(''); const [pending, setPending] = useState(false); const [verification, setVerification] = useState(false);
-  const { setToken, setDemo } = useStudy(); const navigate = useNavigate();
+  const { setToken, setRefreshToken, setDemo } = useStudy(); const navigate = useNavigate();
   const title = kind === 'login' ? 'Welcome back.' : kind === 'signup' ? 'Your next chapter starts here.' : kind === 'forgot' ? 'Forgot your password?' : 'Set a new password';
   async function submit(e: FormEvent) {
     e.preventDefault(); if (pending) return; setError('');
@@ -19,10 +19,10 @@ export function AuthForm({ kind }: { kind: 'login' | 'signup' | 'forgot' | 'rese
         await apiRequest('/auth/register', { method: 'POST', body: JSON.stringify({ email, password, display_name: name }) });
         setVerification(true);
       } else {
-        const result = await apiRequest<{ access_token: string }>('/auth/login', { method: 'POST', body: JSON.stringify({ email, password }) });
-        if (!result.access_token) throw new Error('The sign-in service did not return a session. Please try again.');
+        const result = await apiRequest<{ access_token: string; refresh_token: string }>('/auth/login', { method: 'POST', body: JSON.stringify({ email, password }) });
+        if (!result.access_token || !result.refresh_token) throw new Error('The sign-in service did not return a session. Please try again.');
         await apiRequest('/auth/me', {}, result.access_token);
-        setToken(result.access_token); setDemo(false); await navigate({ to: '/dashboard' });
+        setToken(result.access_token); setRefreshToken(result.refresh_token); setDemo(false); await navigate({ to: '/dashboard' });
       }
     } catch (err) { setError(err instanceof Error ? err.message : 'Unable to complete your request.'); } finally { setPending(false); }
   }

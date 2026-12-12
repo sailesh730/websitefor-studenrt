@@ -1,6 +1,6 @@
 from datetime import datetime, timedelta, timezone
 
-from fastapi import APIRouter, HTTPException, Request, Response, status
+from fastapi import APIRouter, HTTPException, Request, status
 from sqlalchemy import func
 
 from app.models.study import (
@@ -8,7 +8,6 @@ from app.models.study import (
     Document,
     Flashcard,
     Message,
-    Question,
     Quiz,
     QuizAttempt,
     Summary,
