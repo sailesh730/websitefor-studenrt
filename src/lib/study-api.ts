@@ -29,6 +29,6 @@ export interface QuizQuestion { id: string; prompt: string; question_type: 'mcq'
 export interface Quiz { id: string; document_id: string; title: string; difficulty: string; questions: QuizQuestion[]; created_at: string }
 export interface Flashcard { id: string; document_id: string; question: string; answer: string; difficulty: string; review_count: number; last_reviewed_at: string | null; created_at: string }
 export interface StudyTask { id: string; title: string; description: string | null; due_date: string | null; completed: boolean; created_at: string }
-export interface DashboardData { total_documents: number; study_sessions: number; quizzes_completed: number; average_score: number; streak: number; weekly_activity: { day: string; hours: number }[]; recent_documents: StudyDocument[]; recent_activity: { title: string; time: string }[] }
+export interface DashboardData { total_documents: number; study_sessions: number; quizzes_completed: number; average_score: number; streak: number; weekly_activity: { day: string; actions: number }[]; upcoming_tasks: { id: string; title: string; due_date: string }[]; recent_documents: StudyDocument[]; recent_activity: { title: string; time: string }[] }
 export const dashboardQuery = (token?: string) => queryOptions({ queryKey: ['dashboard', token], queryFn: () => apiRequest<DashboardData>('/dashboard', {}, token), retry: false });
 export const documentsQuery = (token?: string) => queryOptions({ queryKey: ['documents', token], queryFn: () => apiRequest<StudyDocument[]>('/documents', {}, token), retry: false });

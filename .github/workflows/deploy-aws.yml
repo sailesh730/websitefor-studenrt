@@ -1,6 +1,13 @@
-name: Optional AWS deployment
+name: STUDENT WEBSITE DEPLOYMENT TO AWS ECS
+
 
 on:
+  push:
+    branches:
+      - main
+    paths-ignore:
+      -"README.md"
+
   workflow_dispatch:
 
 permissions:

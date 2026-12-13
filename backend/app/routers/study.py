@@ -10,6 +10,7 @@ from app.models.study import (
     Message,
     Quiz,
     QuizAttempt,
+    StudyTask,
     Summary,
     UsageRecord,
 )
@@ -227,10 +228,22 @@ def dashboard(user: CurrentUser, db: DbSession) -> dict:
     weekly_activity = [
         {
             "day": (week_start + timedelta(days=index)).strftime("%a"),
-            "sessions": counts_by_day.get(week_start + timedelta(days=index), 0),
+            "actions": counts_by_day.get(week_start + timedelta(days=index), 0),
         }
         for index in range(7)
     ]
+    upcoming_tasks = (
+        db.query(StudyTask)
+        .filter(
+            StudyTask.owner_id == user.id,
+            StudyTask.completed.is_(False),
+            StudyTask.due_date.is_not(None),
+            StudyTask.due_date <= today + timedelta(days=7),
+        )
+        .order_by(StudyTask.due_date.asc())
+        .limit(5)
+        .all()
+    )
     return {
         "total_documents": len(documents),
         "study_sessions": sessions + completed_quizzes,
@@ -238,6 +251,10 @@ def dashboard(user: CurrentUser, db: DbSession) -> dict:
         "average_score": average_score,
         "streak": streak,
         "weekly_activity": weekly_activity,
+        "upcoming_tasks": [
+            {"id": task.id, "title": task.title, "due_date": task.due_date.isoformat()}
+            for task in upcoming_tasks
+        ],
         "recent_documents": [
             {
                 "id": document.id,

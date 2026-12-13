@@ -1,10 +1,24 @@
+import logging
+import secrets
 from datetime import datetime, timezone
 
 from fastapi import APIRouter, HTTPException, Request, status
+from google.auth import exceptions as google_auth_exceptions
+from google.auth.transport.requests import Request as GoogleAuthRequest
+from google.oauth2 import id_token
+from sqlalchemy.exc import IntegrityError
 from sqlalchemy import func
 
+from app.config import get_settings
 from app.models.study import RefreshToken, RevokedAccessToken, User
-from app.schemas.api import LoginRequest, RefreshRequest, RegisterRequest, TokenResponse, UserResponse
+from app.schemas.api import (
+    GoogleLoginRequest,
+    LoginRequest,
+    RefreshRequest,
+    RegisterRequest,
+    TokenResponse,
+    UserResponse,
+)
 from app.utils.dependencies import CurrentUser, DbSession
 from app.utils.security import (
     create_access_token,
@@ -17,6 +31,7 @@ from app.utils.rate_limit import limiter
 
 
 router = APIRouter(prefix="/auth", tags=["authentication"])
+logger = logging.getLogger(__name__)
 
 
 def issue_tokens(db: DbSession, user: User) -> TokenResponse:
@@ -51,6 +66,68 @@ def login(payload: LoginRequest, request: Request, db: DbSession) -> TokenRespon
     user = db.query(User).filter(func.lower(User.email) == payload.email.lower()).first()
     if user is None or not user.is_active or not verify_password(payload.password, user.password_hash):
         raise HTTPException(status_code=401, detail="Email or password is incorrect.")
+    return issue_tokens(db, user)
+
+
+@router.post("/google", response_model=TokenResponse)
+@limiter.limit("10/minute")
+def google_login(payload: GoogleLoginRequest, request: Request, db: DbSession) -> TokenResponse:
+    client_id = get_settings().google_client_id.strip()
+    if not client_id:
+        raise HTTPException(status_code=503, detail="Google sign-in is not configured.")
+
+    try:
+        claims = id_token.verify_oauth2_token(
+            payload.credential,
+            GoogleAuthRequest(),
+            audience=client_id,
+        )
+    except google_auth_exceptions.TransportError as exc:
+        logger.warning("Google ID token verification could not reach Google.")
+        raise HTTPException(status_code=503, detail="Google sign-in is temporarily unavailable.") from exc
+    except (google_auth_exceptions.GoogleAuthError, ValueError) as exc:
+        raise HTTPException(status_code=401, detail="Google credential is invalid or expired.") from exc
+
+    email = claims.get("email")
+    if (
+        not isinstance(email, str)
+        or not email.strip()
+        or claims.get("email_verified") is not True
+        or not isinstance(claims.get("sub"), str)
+        or not claims["sub"].strip()
+        or "@" not in email
+    ):
+        raise HTTPException(status_code=401, detail="Google did not provide a verified email address.")
+
+    email = email.strip().lower()
+    email_domain = email.rsplit("@", 1)[-1]
+    hosted_domain = claims.get("hd")
+    if email_domain != "gmail.com" and not (isinstance(hosted_domain, str) and hosted_domain.strip()):
+        raise HTTPException(
+            status_code=403,
+            detail="Use a Gmail or Google Workspace account to sign in.",
+        )
+
+    user = db.query(User).filter(func.lower(User.email) == email).first()
+    if user is None:
+        name = claims.get("name")
+        display_name = name.strip()[:80] if isinstance(name, str) and name.strip() else email.split("@", 1)[0][:80]
+        user = User(
+            email=email,
+            display_name=display_name,
+            password_hash=hash_password(secrets.token_urlsafe(48)),
+        )
+        db.add(user)
+        try:
+            db.flush()
+        except IntegrityError as exc:
+            db.rollback()
+            user = db.query(User).filter(func.lower(User.email) == email).first()
+            if user is None:
+                raise HTTPException(status_code=409, detail="Unable to create the Google account. Please retry.") from exc
+
+    if not user.is_active:
+        raise HTTPException(status_code=401, detail="Account is unavailable.")
     return issue_tokens(db, user)
 
 

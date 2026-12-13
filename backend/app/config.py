@@ -38,6 +38,7 @@ class Settings(BaseSettings):
     gemini_api_key: str = ""
     gemini_base_url: str = "https://generativelanguage.googleapis.com/v1beta/openai/"
     gemini_model: str = "gemini-2.5-flash"
+    google_client_id: str = ""
     ollama_base_url: str = "http://localhost:11434/v1"
     ollama_model: str = "qwen3.5:4b"
     embedding_model: str = "sentence-transformers/all-MiniLM-L6-v2"

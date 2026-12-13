@@ -24,6 +24,8 @@ services:
         generateValue: true
       - key: CORS_ORIGINS
         sync: false
+      - key: GOOGLE_CLIENT_ID
+        sync: false
       - key: ENVIRONMENT
         value: production
       - key: AI_PROVIDER
@@ -44,4 +46,6 @@ services:
     healthCheckPath: /
     envVars:
       - key: VITE_API_BASE_URL
+        sync: false
+      - key: VITE_GOOGLE_CLIENT_ID
         sync: false
